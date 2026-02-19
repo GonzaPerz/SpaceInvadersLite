@@ -57,3 +57,29 @@ public:
 	void sumarPuntos(int p) { puntos += p; }
 	int getPuntos() { return puntos; }
 };
+
+class Bala : public Entidad {
+	bool activa;
+	int dir; 
+public:
+	Bala() : Entidad(0, 0, WHITE), activa(false), dir(0) {}
+	void disparar(int _x, int _y, int _c, int _d) {
+		x = _x; y = _y; color = _c; dir = _d; activa = true;
+	}
+	bool estaActiva() { return activa; }
+	void desactivar() { borrar(); activa = false; }
+	
+	void dibujar() override {
+		if (!activa) return;
+		textcolor(color);
+		putchxy(x, y, (dir == -1) ? '|' : '*');
+	}
+	
+	void mover() {
+		if (!activa) return;
+		borrar();
+		y += dir;
+		if (y < 2 || y > ALTO - 1) activa = false;
+		else dibujar();
+	}
+};
