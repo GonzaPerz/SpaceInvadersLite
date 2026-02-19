@@ -83,3 +83,42 @@ public:
 		else dibujar();
 	}
 };
+
+class Enemigo : public Entidad {
+protected:
+	int resistencia;
+public:
+	Enemigo(int _x, int _y, int _c, int _r) : Entidad(_x, _y, _c), resistencia(_r) {}
+	virtual void mover(int dx, int dy) {
+		borrar();
+		x += dx;
+		y += dy;
+		dibujar();
+	}
+	bool impacto() {
+		resistencia--;
+		if (resistencia <= 0) {
+			borrar();
+			return true;
+		}
+		return false;
+	}
+};
+
+class EnemigoDebil : public Enemigo {
+public:
+	EnemigoDebil(int _x, int _y) : Enemigo(_x, _y, GREEN, 1) {}
+	void dibujar() override {
+		textcolor(color);
+		putchxy(x, y, 'W');
+	}
+};
+
+class EnemigoFuerte : public Enemigo {
+public:
+	EnemigoFuerte(int _x, int _y) : Enemigo(_x, _y, RED, 2) {}
+	void dibujar() override {
+		textcolor(color);
+		putchxy(x, y, 'M');
+	}
+};
