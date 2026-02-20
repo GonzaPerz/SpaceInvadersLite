@@ -189,4 +189,47 @@ public:
 			}
 		}
 	}
+	
+	void pantallaBienvenida() {
+		clrscr();
+		textcolor(YELLOW); gotoxy(ANCHO/2 - 10, 10); cout << "SPACE INVADERS LITE";
+		textcolor(WHITE); gotoxy(ANCHO/2 - 12, 12); cout << "Controles: A - D | Espacio";
+		gotoxy(ANCHO/2 - 12, 13); cout << "Alumno: Gonzalo Perez";
+		gotoxy(ANCHO/2 - 10, 15); cout << "Presione una tecla...";
+		getch(); clrscr();
+	}
+	
+	void finalizar(bool gano) {
+		clrscr();
+		textcolor(gano ? GREEN : RED);
+		gotoxy(ANCHO/2 - 5, ALTO/2); cout << (gano ? "VICTORIA" : "GAME OVER");
+		Sleep(2000); exit(0);
+	}
+	
+	void run() {
+		pantallaBienvenida();
+		player->dibujar();
+		while (true) {
+			textcolor(WHITE);
+			gotoxy(2, 1); cout << "Puntos: " << player->getPuntos() << "   ";
+			gotoxy(20, 1); cout << "Vidas: " << player->getVidas() << "   ";
+			if (kbhit()) {
+				char t = getch();
+				if (t == 'a' || t == 'd') player->mover(t);
+				if (t == ' ') dispararPlayer();
+			}
+			for (int i = 0; i < MAX_BALAS; i++) { balasPlayer[i].mover(); balasEnemigas[i].mover(); }
+			logicaEnemigos(); colisiones();
+			if (cantEnemigos <= 0) finalizar(true);
+			Sleep(30);
+		}
+	}
 };
+
+int main() {
+	srand(time(NULL));
+	_setcursortype(_NOCURSOR);
+	Juego partida;
+	partida.run();
+	return 0;
+}
