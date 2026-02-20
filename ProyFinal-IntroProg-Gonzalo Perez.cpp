@@ -122,3 +122,71 @@ public:
 		putchxy(x, y, 'M');
 	}
 };
+
+class Juego {
+	Jugador* player;
+	Enemigo* enemigos[MAX_ENEMIGOS];
+	Bala balasPlayer[MAX_BALAS];
+	Bala balasEnemigas[MAX_BALAS];
+	int cantEnemigos;
+	int dirEnemigos;
+	
+public:
+	Juego() {
+		player = new Jugador(ANCHO / 2, ALTO - 2);
+		cantEnemigos = MAX_ENEMIGOS;
+		dirEnemigos = 1;
+		for (int i = 0; i < MAX_ENEMIGOS; i++) {
+			int px = 5 + (i % 10) * 6;
+			int py = 3 + (i / 10) * 2;
+			if (i < 10) enemigos[i] = new EnemigoFuerte(px, py);
+			else enemigos[i] = new EnemigoDebil(px, py);
+		}
+	}
+	
+	void dispararPlayer() {
+		for (int i = 0; i < MAX_BALAS; i++) {
+			if (!balasPlayer[i].estaActiva()) {
+				balasPlayer[i].disparar(player->getX(), player->getY() - 1, YELLOW, -1);
+				break;
+			}
+		}
+	}
+	
+	void logicaEnemigos() {
+		static int moveTimer = 0;
+		if (++moveTimer < 10) return;
+		moveTimer = 0;
+		bool bajar = false;
+		for (int i = 0; i < MAX_ENEMIGOS; i++) {
+			if (enemigos[i] && ((enemigos[i]->getX() >= ANCHO - 2 && dirEnemigos == 1) || (enemigos[i]->getX() <= 2 && dirEnemigos == -1))) {
+				bajar = true; break;
+			}
+		}
+		int dx = bajar ? 0 : dirEnemigos;
+		int dy = bajar ? 1 : 0;
+		if (bajar) dirEnemigos *= -1;
+		for (int i = 0; i < MAX_ENEMIGOS; i++) {
+			if (enemigos[i]) {
+				enemigos[i]->mover(dx, dy);
+				if (rand() % 100 < 3) {
+					for (int j = 0; j < MAX_BALAS; j++) 
+						if (!balasEnemigas[j].estaActiva()) { balasEnemigas[j].disparar(enemigos[i]->getX(), enemigos[i]->getY() + 1, RED, 1); break; }
+				}
+			}
+		}
+	}
+	
+	void colisiones() {
+		for (int i = 0; i < MAX_BALAS; i++) {
+			if (balasPlayer[i].estaActiva()) {
+				for (int j = 0; j < MAX_ENEMIGOS; j++) {
+					if (enemigos[j] && balasPlayer[i].getX() == enemigos[j]->getX() && balasPlayer[i].getY() == enemigos[j]->getY()) {
+						balasPlayer[i].desactivar();
+						if (enemigos[j]->impacto()) { delete enemigos[j]; enemigos[j] = NULL; player->sumarPuntos(100); cantEnemigos--; }
+					}
+				}
+			}
+		}
+	}
+};
