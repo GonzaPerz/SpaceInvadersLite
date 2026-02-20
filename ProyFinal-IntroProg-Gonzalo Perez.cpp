@@ -169,7 +169,7 @@ public:
 		for (int i = 0; i < MAX_ENEMIGOS; i++) {
 			if (enemigos[i]) {
 				enemigos[i]->mover(dx, dy);
-				if (rand() % 100 < 3) {
+				if (rand() % 100 < 5) {
 					for (int j = 0; j < MAX_BALAS; j++) 
 						if (!balasEnemigas[j].estaActiva()) { balasEnemigas[j].disparar(enemigos[i]->getX(), enemigos[i]->getY() + 1, RED, 1); break; }
 				}
